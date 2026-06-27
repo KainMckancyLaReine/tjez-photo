@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beheer — TJEZ Photography</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav">
+  <a href="index.html" class="brand">TJEZ<span>.</span></a>
+  <div class="nav-right">
+    <nav class="nav-links">
+      <a href="corporate.html" data-en="corporate" data-nl="corporate">corporate</a>
+      <a href="portraits.html" data-en="portraits" data-nl="portretten">portraits</a>
+      <a href="lifestyle.html" data-en="lifestyle" data-nl="lifestyle">lifestyle</a>
+      <a href="structures.html" data-en="structures" data-nl="structuren">structures</a>
+      <a href="about.html" data-en="about" data-nl="over mij">about</a>
+      <a href="contact.html" data-en="contact" data-nl="contact">contact</a>
+    </nav>
+    <button class="lang-toggle" id="langToggle" aria-label="Language / Taal">
+      <span data-lang="en">EN</span><span class="sep">·</span><span data-lang="nl">NL</span>
+    </button>
+    <button class="nav-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<!-- LOGIN -->
+<main class="auth-wrap">
+  <form class="auth-card" id="loginForm" autocomplete="on">
+    <p class="eyebrow">TJEZ · Beheer</p>
+    <h1>Inloggen</h1>
+    <p class="sub">Log in om foto's toe te voegen of te verwijderen.</p>
+
+    <div class="field">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" required autocomplete="username" placeholder="jij@voorbeeld.nl">
+    </div>
+    <div class="field">
+      <label for="password">Wachtwoord</label>
+      <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+    </div>
+
+    <button class="btn" type="submit" id="loginBtn">
+      <span id="loginBtnText">Inloggen</span><span class="arrow">→</span>
+    </button>
+
+    <p class="auth-msg" id="authMsg"></p>
+    <a class="auth-back" href="index.html">← Terug naar de site</a>
+  </form>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script>
+(function () {
+  const URL = window.TJEZ_SUPABASE_URL;
+  const KEY = window.TJEZ_SUPABASE_ANON_KEY;
+  const msg = document.getElementById("authMsg");
+  const form = document.getElementById("loginForm");
+  const btn = document.getElementById("loginBtn");
+  const btnText = document.getElementById("loginBtnText");
+
+  const ready =
+    URL && KEY && !/JOUW/i.test(URL) && !/JOUW/i.test(KEY) &&
+    window.supabase && window.supabase.createClient;
+
+  if (!ready) {
+    msg.className = "auth-msg err";
+    msg.textContent = "Supabase is nog niet ingesteld. Vul je gegevens in supabase-config.js in (zie SETUP.md).";
+    return;
+  }
+
+  const sb = window.supabase.createClient(URL, KEY);
+
+  // Al ingelogd? Meteen door naar de site.
+  sb.auth.getSession().then(({ data }) => {
+    if (data.session) {
+      msg.className = "auth-msg ok";
+      msg.textContent = "Je bent al ingelogd. Doorsturen…";
+      setTimeout(() => (window.location.href = "index.html"), 700);
+    }
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    msg.className = "auth-msg";
+    msg.textContent = "";
+    btn.disabled = true;
+    btnText.textContent = "Bezig…";
+
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+
+    if (error) {
+      msg.className = "auth-msg err";
+      msg.textContent = "Inloggen mislukt: " + error.message;
+      btn.disabled = false;
+      btnText.textContent = "Inloggen";
+      return;
+    }
+
+    msg.className = "auth-msg ok";
+    msg.textContent = "Gelukt! Je wordt doorgestuurd…";
+    setTimeout(() => (window.location.href = "index.html"), 600);
+  });
+})();
+</script>
+<script src="app.js"></script>
+</body>
+</html>
